@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "lekar_user",
-    "slug": "lekar_user",
+    "name": "lekar",
+    "slug": "lekar",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
