@@ -1,10 +1,17 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Platform, StyleSheet, ToastAndroid, View } from 'react-native';
+import { BackHandler, Linking, Platform, StyleSheet, ToastAndroid, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 const LEKAR_URL = 'https://app.lekar.in/login';
+const ALLOWED_HOST = (() => {
+  try {
+    return new URL(LEKAR_URL).host;
+  } catch {
+    return '';
+  }
+})();
 
 const GEOLOCATION_BRIDGE_SCRIPT = `
   (function () {
@@ -249,6 +256,30 @@ export default function HomeScreen() {
     return true;
   }, [canGoBack]);
 
+  const handleShouldStartLoad = useCallback((request: any) => {
+    const url = request?.url ?? '';
+    if (!url) {
+      return false;
+    }
+
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      Linking.openURL(url).catch(() => {});
+      return false;
+    }
+
+    try {
+      const host = new URL(url).host;
+      if (host === ALLOWED_HOST) {
+        return true;
+      }
+    } catch {
+      // Fall through to open externally.
+    }
+
+    Linking.openURL(url).catch(() => {});
+    return false;
+  }, []);
+
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
     return () => subscription.remove();
@@ -271,6 +302,7 @@ export default function HomeScreen() {
           injectedJavaScriptBeforeContentLoaded={GEOLOCATION_BRIDGE_SCRIPT}
           onMessage={handleWebMessage}
           onNavigationStateChange={(navState) => setCanGoBack(navState.canGoBack)}
+          onShouldStartLoadWithRequest={handleShouldStartLoad}
           allowsBackForwardNavigationGestures
         />
       </View>
