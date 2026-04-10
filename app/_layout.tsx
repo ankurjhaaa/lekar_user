@@ -1,18 +1,11 @@
 import { Nunito_800ExtraBold, useFonts } from '@expo-google-fonts/nunito';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
-
-SplashScreen.preventAutoHideAsync().catch(() => {});
-SplashScreen.setOptions({
-  duration: 0,
-  fade: false,
-});
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -22,8 +15,6 @@ export default function RootLayout() {
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    SplashScreen.hideAsync().catch(() => {});
-
     Animated.timing(progress, {
       toValue: 1,
       duration: 3000,
